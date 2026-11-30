@@ -338,13 +338,99 @@ void    ShowClientsListsMenu(vector<info> &clientsList, int Size){
     cin.get();
 }
 
-void    ExercisingOptionInTransaction(enTransaction transaction, vector<info> information){
+void    DepositAndWithdraw(vector<info> &information, string accountnumber, string messages, double amount){
+    int index = checkAccountNumber(information, accountnumber);
+    if (messages == "Deposit"){
+        information[index].Salary += amount;
+        cout << " -> Deposital complerted." << endl;
+    }
+    else if (messages == "Withdraw"){
+        if (information[index].Salary >= amount){
+            information[index].Salary -= amount;
+            cout << " -> Withdrawal completed." << endl;
+        }
+        else
+            cout << " -> Your balance is insufficient." << endl;
+    }
+    cout << " -> press enter to return .";
+    cin.get();
+}
+
+void    TotalBalanceMenu(vector<info> &clientsList, int Size){
+    system("tput clear");
+    cout << "\n\n ==============================================================================" << endl;
+    cout << "|\t\t\tBalance Lists {" << Size << "} Clinet(s)\t\t\t       |" << endl;
+    cout << "|==============================================================================|" << endl;
+    cout << "|" << left << setw(24) << " account number" << " | ";
+    cout << left << setw(30) << " name of clients" << "|";
+    cout << left << setw(20) << " Balance" << "|" << endl;
+    cout << "|==============================================================================|" << endl;
+    for(int i = 0; i < Size; i++){
+        cout << "| " << left << setw(24) << clientsList[i].AccountNumber << "| ";
+        cout << left << setw(30) << clientsList[i].Name << "|";
+        cout << left << setw(20) << clientsList[i].Salary << "|" << endl;
+        cout << "|______________________________________________________________________________|" << endl;
+    }  
+    cout << "\npress enter to continue ...";
+    cin.get();
+}
+
+void    WithdrawMenu(vector<info> &information){
+    system("tput clear");
+    string accountnumber;
+    double Deposited;
+    cout << "\n\n ===============================================" << endl;
+    cout << "|\t\tWithdraw Client Screen\t\t|" << endl;
+    cout << "|===============================================|" << endl;
+    cout << " -> enter account number to Withdraw : ";
+    cin >> accountnumber;
+    while (checkAccountNumber(information, accountnumber) == -1){
+        cout << " -> please try agree becouse {"<< accountnumber <<"} is not found! :" << endl;
+        cout << " -> please enter account number : ";
+        cin >> accountnumber;
+    }
+    cin.ignore(__LONG_LONG_MAX__, '\n');
+    cout << " -> enter your Deposit amount : ";
+    cin >> Deposited;
+    DepositAndWithdraw(information, accountnumber, "Withdraw", Deposited);
+    SaveClientsToFile(information);
+}
+
+void DepositMenu(vector<info> &information){
+    system("tput clear");
+    string accountnumber;
+    double Deposited;
+    cout << "\n\n ===============================================" << endl;
+    cout << "|\t\tDeposit Client Screen\t\t|" << endl;
+    cout << "|===============================================|" << endl;
+    cout << " -> enter account number to Depodit : ";
+    cin >> accountnumber;
+    while (checkAccountNumber(information, accountnumber) == -1){
+        cout << " -> please try agree becouse {"<< accountnumber <<"} is not found! :" << endl;
+        cout << " -> please enter account number : ";
+        cin >> accountnumber;
+    }
+    cin.ignore(__LONG_LONG_MAX__, '\n');
+    cout << " -> enter your Deposit amount : ";
+    cin >> Deposited;
+    DepositAndWithdraw(information, accountnumber, "Deposit", Deposited);
+    SaveClientsToFile(information);
+}
+
+void    ExercisingOptionInTransaction(enTransaction transaction, vector<info> &information){
     switch (transaction)
     {
     case enTransaction::Deposit:
-        
+        DepositMenu(information);
         break;
-    
+    case enTransaction::withdraw:
+        WithdrawMenu(information);
+        break;
+    case enTransaction::MainMenu:
+        break;
+    case enTransaction::TotalBalance:
+        TotalBalanceMenu(information, information.size());
+        break;
     default:
         break;
     }
@@ -366,10 +452,11 @@ void    TransactionMenu(vector<info> &information){
         cout << " -> Choose what do you want to do ? [1-4] : ";
         do {    
             if (!(cin >> choose)) {
-            cout << " -> Invalid input! Choose [1-4] : ";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            continue;
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << " -> Invalid input! Choose [1-4] : ";
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                continue;
             }
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             if (choose >= 1 && choose <= 4) {
@@ -436,7 +523,7 @@ void    mainMenu(vector<info> &information){
             continue;
             }
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            if (choose >= 1 && choose <= 6) {
+            if (choose >= 1 && choose <= 7) {
                 ExercisingOptionInChoise((choises)choose, information);
             }
             else {
