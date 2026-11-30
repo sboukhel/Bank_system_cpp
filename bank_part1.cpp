@@ -4,9 +4,9 @@
 #include <vector>
 #include <fstream>
 #include <cmath>
-#define filename "info.txt"
 using namespace std;
-
+#define filename "info.txt"
+#define CHECK_EXIT if(cin.get() == 'q'){ cin.ignore(numeric_limits<streamsize>::max(), '\n'); return; }
 enum choises{
     ShowClientsLists = 1, 
     AddNewClients = 2, 
@@ -133,7 +133,7 @@ void    PrintInfoOFAccount(vector<info> &information, string accountnumber, stri
 }
 
 void    FindInfoAccount(const vector<info> information){
-    char reponce = 'n';
+    string reponce = "n";
     do{
         system("tput clear");
         string accountnumber;
@@ -141,7 +141,8 @@ void    FindInfoAccount(const vector<info> information){
         cout << "\n\n ===============================================" << endl;
         cout << "|\t\tFind Clients Screen\t\t|" << endl;
         cout << "|===============================================|" << endl;
-        cout << " -> enter Account Number to find :";
+        cout << " -> enter Account Number to find (q to quit):";
+        CHECK_EXIT;
         getline(cin, accountnumber);
         for (info client : information){
             if (client.AccountNumber == accountnumber){
@@ -161,10 +162,10 @@ void    FindInfoAccount(const vector<info> information){
         else {
             cout << " -> the account {" << accountnumber << "} is not found..." << endl;
             cout << " -> press enter to try agree...";
-            reponce = 'y';
+            reponce = "y";
             cin.get();
         }
-    }while(tolower(reponce) == 'y');
+    }while((tolower(reponce[0]) == 'y') && (reponce.size() == 1));
     cout << " -> press enter to continue...";
     cin.get();
 }
@@ -175,12 +176,13 @@ void    DeleteClientsMenu(vector<info> &information){
     cout << "\n\n ===============================================" << endl;
     cout << "|\t\tDelete Client Screen\t\t|" << endl;
     cout << "|===============================================|" << endl;
-    cout << " -> please enter account number : ";
-    cin >> accountnumber;
-    int index = checkAccountNumber(information, accountnumber);
-    while (index == -1){
+    cout << " -> please enter account number (q to quit): ";
+    CHECK_EXIT;
+    getline(cin, accountnumber);
+    while (checkAccountNumber(information, accountnumber) == -1){
         cout << " -> please try agree becouse {"<< accountnumber <<"} is not found! :" << endl;
         cout << " -> please enter account number : ";
+        CHECK_EXIT;
         cin >> accountnumber;
     }
     PrintInfoOFAccount(information, accountnumber, "Delete");
@@ -230,8 +232,9 @@ void    UpdateClientsMenu(vector<info> &information){
     cout << "\n\n ===============================================" << endl;
     cout << "|\t\tUpdate Client Screen\t\t|" << endl;
     cout << "|===============================================|" << endl;
-    cout << " -> enter account number to update : ";
-    cin >> accountnumber;
+    cout << " -> enter account number to update (q to quit): ";
+    CHECK_EXIT
+    getline(cin, accountnumber);
     while (checkAccountNumber(information, accountnumber) == -1){
         cout << " -> please try agree becouse {"<< accountnumber <<"} is not found! :" << endl;
         cout << " -> please enter account number : ";
@@ -248,46 +251,51 @@ void    UpdateClientsMenu(vector<info> &information){
 }
 
 void    AddNewClientsMenu(vector<info> &information){
-    char reponce;
+    string reponce;
     do{
         system("tput clear");
         info client;
 
         cout << "\n\n =======================================================" << endl;
-        cout << "|\t\tAdd New Clients To The List\t\t|" << endl;
+        cout << "|\t\tAdd New Clients To The List (q to quit)\t\t|" << endl;
         cout << "|=======================================================|" << endl;
         cout << " -> Accout Number (16 digit): ";
+        CHECK_EXIT;
         getline(cin, client.AccountNumber);
         cout << " -> Name             : ";
+        CHECK_EXIT;
         getline(cin, client.Name);
         cout << " -> Pincode (4 digit): ";
+        CHECK_EXIT;
         getline(cin, client.Pincode);
         cout << " -> Phone (+212)     : ";
+        CHECK_EXIT;
         getline(cin, client.Phone);
         cout << " -> Salary           : ";
+        CHECK_EXIT;
         cin >> client.Salary;
         cin.ignore(__LONG_LONG_MAX__, '\n'); 
         if(checkAccountNumber(information, client.AccountNumber) != -1){
             cout << "this account number is already saved, try agree.." << endl;
-            reponce = 'y';
+            reponce = "y";
             cout << "\nPress enter to continue...";
             cin.get();
         }
         else if (CheckInfo(client) == 1){
             information.push_back(client);
             cout << "\n -> Do you want add more account ? : ";
-            cin >> reponce;
+            getline(cin, reponce);
             cin.ignore(__LONG_LONG_MAX__, '\n');
             cout << "Press enter to continue...";
             cin.get();
         }
         else if (CheckInfo(client) == 0){
             cout << "\n ==> saving is fail try agree, ";
-            reponce = 'y';
+            reponce = "y";
             cout << "Press enter to continue...";
             cin.get();
         }
-    } while (tolower(reponce) == 'y');
+    } while ((tolower(reponce[0]) == 'y') && (reponce.size() == 1));
     SaveClientsToFile(information);
 }
 
@@ -307,7 +315,7 @@ void    ShowClientsListsMenu(vector<info> &clientsList, int Size){
         cout << left << setw(30) << clientsList[i].Name << "| ";
         cout << left << setw(17) << clientsList[i].Pincode << "| ";
         cout << left << setw(15) << clientsList[i].Phone << "| ";
-        cout << left << setw(13) << clientsList[i].Salary << "|" << endl;
+        printf("%-13.2Lf|\n", clientsList[i].Salary);
         cout << "|____________________________________________________________________________________________________________|" << endl;
     }  
     cout << "\npress enter to continue ...";
@@ -348,7 +356,7 @@ void    TotalBalanceMenu(vector<info> &clientsList, int Size){
     for(int i = 0; i < Size; i++){
         cout << "| " << left << setw(24) << clientsList[i].AccountNumber << "| ";
         cout << left << setw(30) << clientsList[i].Name << "|";
-        cout << left << setw(20) << clientsList[i].Salary << "|" << endl;
+        printf("%-20.2Lf|\n", clientsList[i].Salary);
         cout << "|______________________________________________________________________________|" << endl;
     }  
     cout << "\npress enter to continue ...";
@@ -358,21 +366,49 @@ void    TotalBalanceMenu(vector<info> &clientsList, int Size){
 void    WithdrawMenu(vector<info> &information){
     system("tput clear");
     string accountnumber;
-    double Deposited;
+    double Withdrawed;
     cout << "\n\n ===============================================" << endl;
     cout << "|\t\tWithdraw Client Screen\t\t|" << endl;
     cout << "|===============================================|" << endl;
     cout << " -> enter account number to Withdraw : ";
-    cin >> accountnumber;
-    while (checkAccountNumber(information, accountnumber) == -1){
-        cout << " -> please try agree becouse {"<< accountnumber <<"} is not found! :" << endl;
-        cout << " -> please enter account number : ";
+    while(true){
         cin >> accountnumber;
+        cin.ignore(__LONG_LONG_MAX__, '\n');
+        if (accountnumber == "q")
+            return ;
+        if (accountnumber.empty()){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        else if (checkAccountNumber(information, accountnumber) == -1){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        else
+            break;
     }
-    cin.ignore(__LONG_LONG_MAX__, '\n');
-    cout << " -> enter your Deposit amount : ";
-    cin >> Deposited;
-    DepositAndWithdraw(information, accountnumber, "Withdraw", Deposited);
+    while (true){
+        string input;
+        cout << " -> enter your Withdraw amount : ";
+        getline(cin, input);
+        if (input.empty()){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        size_t pos;
+        try{
+            Withdrawed = stod(input, &pos);
+        }
+        catch(const invalid_argument& error){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        if (Withdrawed >= 0 && pos == input.size()){
+                DepositAndWithdraw(information, accountnumber, "Deposit", Withdrawed);
+                break;
+        }
+        cout << " -> Invalid input..." << endl;
+    }
     SaveClientsToFile(information);
 }
 
@@ -383,17 +419,45 @@ void DepositMenu(vector<info> &information){
     cout << "\n\n ===============================================" << endl;
     cout << "|\t\tDeposit Client Screen\t\t|" << endl;
     cout << "|===============================================|" << endl;
-    cout << " -> enter account number to Depodit : ";
-    cin >> accountnumber;
-    while (checkAccountNumber(information, accountnumber) == -1){
-        cout << " -> please try agree becouse {"<< accountnumber <<"} is not found! :" << endl;
-        cout << " -> please enter account number : ";
+    cout << " -> enter account number to Depodit (q to quit): "; 
+    while(true){
         cin >> accountnumber;
+        cin.ignore(__LONG_LONG_MAX__, '\n');
+        if (accountnumber == "q")
+            return ;
+        if (accountnumber.empty()){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        else if (checkAccountNumber(information, accountnumber) == -1){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        else
+            break;
     }
-    cin.ignore(__LONG_LONG_MAX__, '\n');
-    cout << " -> enter your Deposit amount : ";
-    cin >> Deposited;
-    DepositAndWithdraw(information, accountnumber, "Deposit", Deposited);
+    while (true){
+        string input;
+        cout << " -> enter your Deposit amount : ";
+        getline(cin, input);
+        if (input.empty()){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        size_t pos;
+        try{
+            Deposited = stod(input, &pos);
+        }
+        catch(const invalid_argument& error){
+            cout << " -> Invalid input. Try again: ";
+            continue;
+        }
+        if (Deposited >= 0 && pos == input.size()){
+                DepositAndWithdraw(information, accountnumber, "Deposit", Deposited);
+                break;
+        }
+        cout << " -> Invalid input..." << endl;
+    }
     SaveClientsToFile(information);
 }
 
