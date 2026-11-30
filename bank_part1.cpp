@@ -3,6 +3,7 @@
 #include <iomanip>
 #include <vector>
 #include <fstream>
+#include <cmath>
 #define filename "info.txt"
 using namespace std;
 
@@ -33,8 +34,8 @@ struct info{
 
 vector<string> convertLineToString(string line, string flag = "#//#"){
     vector<string> information;
-    int pos = 0;
-    while((pos = line.find(flag)) != -1){
+    size_t pos = 0;
+    while((pos = line.find(flag)) != string::npos){
         information.push_back(line.substr(0, pos));
         line.erase(0, pos + flag.length());
     }
@@ -42,16 +43,6 @@ vector<string> convertLineToString(string line, string flag = "#//#"){
         information.push_back(line);
     }
     return information;
-}
-
-int sizeLine(string file){
-    ifstream infile(file);
-    int size = 0;
-    string line;
-    while(getline(infile, line)){
-        size++;
-    }
-    return size;
 }
 
 vector<info> convertStringToInfo(){
@@ -91,7 +82,7 @@ void SaveClientsToFile(const vector<info>& clients)
     file.close();
 }
 
-int    checkAccountNumber(vector<info> information, string accountnumber){
+int    checkAccountNumber(const vector<info> information, const string accountnumber){
     for(int i = 0; i <information.size(); i++){
         if (information[i].AccountNumber == accountnumber){
             return i;
@@ -141,7 +132,7 @@ void    PrintInfoOFAccount(vector<info> &information, string accountnumber, stri
     }
 }
 
-void    FindInfoAccount(vector<info> information){
+void    FindInfoAccount(const vector<info> information){
     char reponce = 'n';
     do{
         system("tput clear");
@@ -211,8 +202,7 @@ bool isDigits(string str)
     return true;
 }
 
-bool CheckInfo(info Clients)
-{
+bool CheckInfo(info Clients){
     if (Clients.AccountNumber.size() != 16 ||
         !isDigits(Clients.AccountNumber))
         return false;
@@ -222,7 +212,6 @@ bool CheckInfo(info Clients)
         if (index != ' ' && !islower(index) && !isupper(index))
             return false;
     }
-
     if (Clients.Phone.size() != 10 ||
         !isDigits(Clients.Phone))
         return false;
@@ -230,7 +219,8 @@ bool CheckInfo(info Clients)
     if (Clients.Pincode.size() != 4 ||
         !isDigits(Clients.Pincode))
         return false;
-
+    if(!isfinite(Clients.Salary) || Clients.Salary < 0)
+        return false;
     return true;
 }
 
@@ -255,20 +245,6 @@ void    UpdateClientsMenu(vector<info> &information){
         cout << "press enter to continue ...";
         cin.get();
     }
-}
-
-vector<string> convertInfoToString(vector<info> &information){
-    vector<string> lines;
-    for(int i = 0; i < information.size(); i++){
-        string str = information[i].AccountNumber + "#//#";
-        str += information[i].Name + "#//#";
-        str += information[i].Pincode + "#//#";
-        str += information[i].Phone + "#//#";
-        str += to_string(information[i].Salary) + "#//#";
-        lines.push_back(str);
-
-    }
-    return lines;
 }
 
 void    AddNewClientsMenu(vector<info> &information){
@@ -340,6 +316,10 @@ void    ShowClientsListsMenu(vector<info> &clientsList, int Size){
 
 void    DepositAndWithdraw(vector<info> &information, string accountnumber, string messages, double amount){
     int index = checkAccountNumber(information, accountnumber);
+    if (amount <= 0){
+        cout << "Invalid amount!";
+        return;
+    }
     if (messages == "Deposit"){
         information[index].Salary += amount;
         cout << " -> Deposital complerted." << endl;
@@ -450,22 +430,27 @@ void    TransactionMenu(vector<info> &information){
         cout << "|\t[4] Main Menu.\t\t\t\t|" << endl;
         cout << "|_______________________________________________|" << endl;
         cout << " -> Choose what do you want to do ? [1-4] : ";
-        do {    
-            if (!(cin >> choose)) {
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << " -> Invalid input! Choose [1-4] : ";
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        while (true){
+            string input;
+            getline(cin, input);
+            if (input.empty()){
+                cout << " -> Invalid input. Try again: ";
                 continue;
             }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            if (choose >= 1 && choose <= 4) {
+            size_t pos;
+            try{
+                choose = stoi(input, &pos);
+            }
+            catch(const invalid_argument& error){
+                cout << " -> Invalid input. Try again: ";
+                continue;
+            }
+            if (choose >= 1 && choose <= 4 && pos == input.size()){
                 ExercisingOptionInTransaction((enTransaction)choose, information);
+                break;
             }
-            else {
-            cout << " -> Your choice must be between 1 and 4." << endl;
-            }
-        } while (choose < 1 || choose > 4);
+            cout << " -> Choose between 1 and 4: ";
+        }
     } while ((enTransaction)choose >= 1 && (enTransaction)choose < 4);
     
 }
@@ -515,21 +500,27 @@ void    mainMenu(vector<info> &information){
         cout << "|\t[7] Exit.\t\t\t\t|" << endl;
         cout << "|_______________________________________________|" << endl;
         cout << " -> Choose what do you want to do ? [1-7] : ";
-        do {    
-            if (!(cin >> choose)) {
-            cout << " -> Invalid input! Choose [1-7] : ";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            continue;
+        while (true){
+            string input;
+            getline(cin, input);
+            if (input.empty()){
+                cout << " -> Invalid input. Try again: ";
+                continue;
             }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            if (choose >= 1 && choose <= 7) {
+            size_t pos;
+            try{
+                choose = stoi(input, &pos);
+            }
+            catch(const invalid_argument& error){
+                cout << " -> Invalid input. Try again: ";
+                continue;
+            }
+            if (choose >= 1 && choose <= 7 && pos == input.size()){
                 ExercisingOptionInChoise((choises)choose, information);
+                break;
             }
-            else {
-            cout << " -> Your choice must be between 1 and 7." << endl;
-            }
-        } while (choose < 1 || choose > 7);
+            cout << " -> Choose between 1 and 7: ";
+        }
     }while((choises)choose >= 1 && (choises)choose <= 6);
 }
 
