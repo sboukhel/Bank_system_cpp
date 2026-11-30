@@ -6,7 +6,7 @@
 #include <cmath>
 using namespace std;
 #define filename "info.txt"
-#define CHECK_EXIT if(cin.get() == 'q'){ cin.ignore(numeric_limits<streamsize>::max(), '\n'); return; }
+#define CHECK_EXIT if(getline(cin) == "q"){ cin.ignore(numeric_limits<streamsize>::max(), '\n'); return; }
 enum choises{
     ShowClientsLists = 1, 
     AddNewClients = 2, 
@@ -404,7 +404,7 @@ void    WithdrawMenu(vector<info> &information){
             continue;
         }
         if (Withdrawed >= 0 && pos == input.size()){
-                DepositAndWithdraw(information, accountnumber, "Deposit", Withdrawed);
+                DepositAndWithdraw(information, accountnumber, "Withdraw", Withdrawed);
                 break;
         }
         cout << " -> Invalid input..." << endl;
